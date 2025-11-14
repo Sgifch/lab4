@@ -1,0 +1,46 @@
+---
+ 
+  stages:
+    - install # установка зависимостей
+    - lint # линтинг
+    - analytics # анализ кода
+    - safety # проверка безопасности
+
+  install-deependencies:
+    stages: install
+    image: python:3.12
+    before_script:
+      - source .venv/Scripts/activate
+    script:
+      - pip install -r requirements.txt
+
+  lint-project:
+    stages: lint
+    image: python:3.12
+    script:
+      - pip install flake8
+      - flake8 lab4
+
+  analytics-static:
+    stages: analytics
+    image: python:3.12
+    script:
+     - pip install bandit
+     - bandit -r . -f html -o bandit_report.html || true
+     - bandit -r . -f txt -o bandit_report.txt
+    artifacts:
+      paths:
+       - bandit_report.html
+       - bandit_report.txt
+  
+  safety-stage:
+    stage: safety
+    image: python:3.12
+    script:
+      - pip install safety
+      - safety check --full-report
+      - safety check --json > safety_report.json
+    artifacts:
+      paths:
+        - safety_report.json
+
